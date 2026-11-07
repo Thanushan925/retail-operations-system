@@ -2,6 +2,9 @@ import express from "express";
 import cors from "cors";
 import pool from "./db";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { authenticate } from "./middleware/authenticate";
+import { authorize } from "./middleware/authorize";
 
 const app = express();
 const PORT = 3000;
@@ -64,7 +67,11 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
-app.get("/api/inventory", async (req, res) => {
+app.get(
+  "/api/inventory",
+  authenticate,
+  authorize("view_inventory"),
+  async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT
@@ -93,7 +100,11 @@ app.get("/api/inventory", async (req, res) => {
   }
 });
 
-app.get("/api/users", async (req, res) => {
+app.get(
+  "/api/users",
+  authenticate,
+  authorize("manage_users"),
+  async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT
@@ -158,9 +169,22 @@ app.post("/api/login", async (req, res) => {
       });
     }
 
+    const token = jwt.sign(
+      {
+        id: user.id,
+        role: user.role,
+        store_id: user.store_id,
+      },
+      process.env.JWT_SECRET as string,
+      {
+        expiresIn: "1h",
+      }
+    );
+
     res.json({
       status: "ok",
       message: "Login successful.",
+      token,
       user: {
         id: user.id,
         name: user.name,
