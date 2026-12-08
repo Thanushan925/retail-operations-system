@@ -1,0 +1,21 @@
+# Starts a PostgreSQL database for local development.
+#   docker compose up -d        start it
+#   docker compose down -v      stop it AND wipe the data (fresh schema + seed next start)
+services:
+  db:
+    image: postgres:16
+    container_name: ros-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: retail_operations
+    ports:
+      - "5433:5432"   # host port 5433 so it won't clash with a Postgres already installed on 5432
+    volumes:
+      - ros-db-data:/var/lib/postgresql/data
+      # Files here run automatically, in name order, the first time the database is created.
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+volumes:
+  ros-db-data:
