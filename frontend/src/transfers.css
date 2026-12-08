@@ -1,0 +1,16 @@
+.transfers { margin-top: 40px; text-align: left; }
+.transfer-heading, .transfer-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.transfer-heading { justify-content: space-between; }
+.transfer-form { margin: 20px 0 28px; padding: 16px; border: 1px solid var(--border); border-radius: 6px; }
+.transfer-form h3 { margin-top: 0; }
+.transfer-form fieldset { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; border: 0; padding: 16px 0 0; margin: 0; min-width: 0; }
+.transfer-form label { display: flex; flex: 1 1 180px; flex-direction: column; gap: 6px; }
+.transfer-form select, .transfer-form input, .transfers button { font: inherit; padding: 8px; max-width: 100%; box-sizing: border-box; }
+.transfers button { cursor: pointer; }
+.transfers button:disabled { cursor: default; opacity: .6; }
+.transfer-table-wrap { overflow-x: auto; }
+.transfers table { width: 100%; border-collapse: collapse; }
+.transfers th, .transfers td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.transfers ul { padding-left: 18px; margin: 0; }
+.transfer-error { color: #bd2424; }
+@media (prefers-color-scheme: dark) { .transfer-error { color: #ff9696; } }

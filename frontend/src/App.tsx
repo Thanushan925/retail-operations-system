@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import TransferManagement from "./TransferManagement";
 
 type User = {
   id: number;
@@ -16,6 +17,8 @@ type InventoryItem = {
   quantity: number;
   price: string | number;
 };
+
+type ListedUser = Omit<User, "store_id"> & { store: string | null };
 
 const API_URL = "http://localhost:3000/api";
 
@@ -38,7 +41,8 @@ function App() {
   const [inventoryLoading, setInventoryLoading] = useState(false);
   const [inventoryError, setInventoryError] = useState("");
 
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<ListedUser[]>([]);
+  const [dashboardVersion, setDashboardVersion] = useState(0);
   const [usersLoading, setUsersLoading] = useState(false);
   const [usersError, setUsersError] = useState("");
 
@@ -172,7 +176,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [token, user]);
+  }, [token, user, dashboardVersion]);
 
   if (!token || !user) {
     return (
@@ -279,6 +283,13 @@ function App() {
         )}
       </section>
 
+      <TransferManagement
+        key={token}
+        token={token}
+        user={user}
+        onInventoryChanged={() => setDashboardVersion(value => value + 1)}
+      />
+
       {user.role === "Admin" && (
         <section style={{ marginTop: "40px" }}>
           <h2>User Management</h2>
@@ -303,7 +314,7 @@ function App() {
                     <td>{listedUser.name}</td>
                     <td>{listedUser.email}</td>
                     <td>{listedUser.role}</td>
-                    <td>{listedUser.store_id ?? "All Stores"}</td>
+                    <td>{listedUser.store ?? "All Stores"}</td>
                   </tr>
                 ))}
               </tbody>

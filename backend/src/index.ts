@@ -19,10 +19,6 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
-});
-
 app.get("/api/db-test", async (req, res) => {
   try {
     const result = await pool.query("SELECT NOW()");
@@ -38,6 +34,16 @@ app.get("/api/db-test", async (req, res) => {
       status: "error",
       message: "Database connection failed.",
     });
+  }
+});
+
+app.get("/api/stores", authenticate, authorize("view_inventory"), async (req, res) => {
+  try {
+    const result = await pool.query("SELECT id, name FROM stores ORDER BY name");
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ status: "error", message: "Failed to fetch stores." });
   }
 });
 
@@ -319,6 +325,8 @@ app.get(
            transfers.id,
            transfers.status,
            transfers.created_at,
+           transfers.source_store_id,
+           transfers.destination_store_id,
            source.name AS source_store,
            destination.name AS destination_store,
            requester.name AS requested_by,
